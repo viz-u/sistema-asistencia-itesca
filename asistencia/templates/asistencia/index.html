@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Asistencia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .container-main {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-weight: bold;
+        }
+        .nav-tabs .nav-link {
+            color: #666;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+        }
+        .nav-tabs .nav-link.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: none;
+        }
+        .tab-content {
+            padding: 30px;
+        }
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        .table-hover tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        .badge {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+        .input-group-text {
+            background: white;
+            border-right: none;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .password-toggle {
+            cursor: pointer;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-main mx-auto" style="max-width: 1000px;">
+        <div class="header">
+            <h1><i class="fas fa-clock"></i> Sistema de Asistencia</h1>
+            <p class="mb-0 mt-2">Instituto Tecnológico Superior de Cajeme</p>
+        </div>
+
+        {% if messages %}
+            <div style="padding: 20px;">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <ul class="nav nav-tabs" role="tablist" style="background: #f8f9fa; border-bottom: 2px solid #ddd;">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="tab" href="#tab1" role="tab">
+                    <i class="fas fa-sign-in-alt"></i> Registrar Acceso
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#tab2" role="tab">
+                    <i class="fas fa-user-plus"></i> Alta de Empleado
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#tab3" role="tab">
+                    <i class="fas fa-list"></i> Ver Registros
+                </a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- TAB 1: Registrar Acceso -->
+            <div class="tab-pane fade show active" id="tab1" role="tabpanel">
+                <div class="form-section">
+                    <h3><i class="fas fa-keyboard"></i> Registrar Entrada/Salida</h3>
+                    <p class="text-muted">Ingresa el código del empleado para registrar acceso</p>
+                    
+                    <form method="POST" action="{% url 'registrar_acceso' %}">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Código de Acceso</label>
+                                <div class="input-group">
+                                    <input type="password" name="codigo_acceso" id="codigo_acceso_registro" 
+                                           class="form-control form-control-lg" 
+                                           placeholder="••••••" required autofocus>
+                                    <span class="input-group-text password-toggle" onclick="togglePassword('codigo_acceso_registro', this)">
+                                        <i class="fas fa-eye"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Tipo de Evento</label>
+                                <select name="tipo_evento" class="form-select form-select-lg" required>
+                                    <option value="">-- Selecciona --</option>
+                                    <option value="entrada">🟢 Entrada</option>
+                                    <option value="salida">🔴 Salida</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg mt-4 w-100">
+                            <i class="fas fa-check"></i> Registrar
+                        </button>
+                    </form>
+                </div>
+
+                <div class="form-section">
+                    <h4>Empleados Registrados</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Puesto</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for empleado in empleados %}
+                                    <tr>
+                                        <td><strong>{{ empleado.nombre }}</strong></td>
+                                        <td>{{ empleado.puesto }}</td>
+                                        <td>
+                                            {% if empleado.activo %}
+                                                <span class="badge bg-success">Activo</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Inactivo</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted">No hay empleados registrados</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Alta de Empleado -->
+            <div class="tab-pane fade" id="tab2" role="tabpanel">
+                <div class="form-section">
+                    <h3><i class="fas fa-user-plus"></i> Registrar Nuevo Empleado</h3>
+                    <p class="text-muted">Completa los datos para dar de alta un nuevo empleado</p>
+                    
+                    <form method="POST" action="{% url 'alta_empleado' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Nombre Completo</label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" 
+                                   placeholder="Ej: Juan Pérez López" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="codigo_acceso_alta" class="form-label">Código de Acceso (único)</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="codigo_acceso_alta" name="codigo_acceso" 
+                                       placeholder="Ingresa un código secreto" required>
+                                <span class="input-group-text password-toggle" onclick="togglePassword('codigo_acceso_alta', this)">
+                                    <i class="fas fa-eye"></i>
+                                </span>
+                            </div>
+                            <small class="text-muted d-block mt-1">Este código será privado y solo lo conocerá el empleado</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="puesto" class="form-label">Puesto/Cargo</label>
+                            <input type="text" class="form-control" id="puesto" name="puesto" 
+                                   placeholder="Ej: Desarrollador, Gerente, etc." required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-save"></i> Guardar Empleado
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 3: Ver Registros -->
+            <div class="tab-pane fade" id="tab3" role="tabpanel">
+                <div class="form-section">
+                    <h3><i class="fas fa-chart-bar"></i> Estadísticas por Empleado</h3>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Empleado</th>
+                                    <th>Puesto</th>
+                                    <th>Altas</th>
+                                    <th>Entradas</th>
+                                    <th>Salidas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in estadisticas %}
+                                    <tr>
+                                        <td><strong>{{ stat.empleado.nombre }}</strong></td>
+                                        <td>{{ stat.empleado.puesto }}</td>
+                                        <td><span class="badge bg-primary">{{ stat.altas }}</span></td>
+                                        <td><span class="badge bg-success">{{ stat.entradas }}</span></td>
+                                        <td><span class="badge bg-danger">{{ stat.salidas }}</span></td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">No hay registros aún</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4><i class="fas fa-history"></i> Historial Completo de Registros</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Empleado</th>
+                                    <th>Tipo de Evento</th>
+                                    <th>Sensor</th>
+                                    <th>Fecha y Hora</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for registro in registros %}
+                                    <tr>
+                                        <td><strong>{{ registro.empleado.nombre }}</strong></td>
+                                        <td>
+                                            {% if registro.tipo_evento == 'alta' %}
+                                                <span class="badge bg-primary"><i class="fas fa-user-plus"></i> Alta</span>
+                                            {% elif registro.tipo_evento == 'entrada' %}
+                                                <span class="badge bg-success"><i class="fas fa-sign-in-alt"></i> Entrada</span>
+                                            {% else %}
+                                                <span class="badge bg-danger"><i class="fas fa-sign-out-alt"></i> Salida</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ registro.sensor.nombre|default:"N/A" }}</td>
+                                        <td>{{ registro.timestamp|date:"d/m/Y H:i:s" }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">No hay registros aún</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePassword(inputId, iconElement) {
+            const input = document.getElementById(inputId);
+            const icon = iconElement.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>
