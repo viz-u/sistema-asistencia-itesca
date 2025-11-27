@@ -17,8 +17,14 @@ class Empleado(models.Model):
 class Sensor(models.Model):
     id_sensor = models.CharField(max_length=20, unique=True)
     nombre = models.CharField(max_length=100)
-    ubicacion = models.CharField(max_length=100)
-    tipo_sensor = models.CharField(max_length=50)
+    ubicacion = models.CharField(
+        max_length=100,
+        default='Entrada Principal'
+    )
+    tipo_sensor = models.CharField(
+        max_length=50,
+        default='Teclado Matricial'
+    )
     umbral = models.FloatField(default=25.0)  # Umbral para comparación
     led_estado = models.BooleanField(default=False)  # Estado del LED
 
