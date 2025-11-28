@@ -23,11 +23,17 @@ def get_context_data():
             'salidas': empleado.registros.filter(tipo_evento='salida').count(),
         })
     
+    # Estadísticas por sensor
+    sensor_1_count = registros.filter(sensor__id_sensor='1').count()
+    sensor_2_count = registros.filter(sensor__id_sensor='2').count()
+    
     return {
         'empleados': empleados,
         'sensores': sensores,
         'registros': registros,
         'estadisticas': estadisticas,
+        'sensor_1_count': sensor_1_count,
+        'sensor_2_count': sensor_2_count,
     }
 
 def index(request):
