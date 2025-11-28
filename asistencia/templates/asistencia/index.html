@@ -79,6 +79,21 @@
             cursor: pointer;
             user-select: none;
         }
+        .sensor-card {
+            border: 2px solid;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .sensor-1 {
+            border-color: #0dcaf0;
+            background-color: #e7f6fd;
+        }
+        .sensor-2 {
+            border-color: #ffc107;
+            background-color: #fff8e1;
+        }
     </style>
 </head>
 <body>
@@ -238,7 +253,7 @@
                                     <th>Altas</th>
                                     <th>Entradas</th>
                                     <th>Salidas</th>
-                                    <th>Total Eventos</th>
+                                    <th>Total</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -261,20 +276,38 @@
                     </div>
                 </div>
 
+                <!-- Resumen por Sensor -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="sensor-card sensor-1">
+                            <h4><i class="fas fa-microchip"></i> Sensor 1</h4>
+                            <h2 class="text-info">{{ sensor_1_count }}</h2>
+                            <p class="mb-0">Eventos registrados</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="sensor-card sensor-2">
+                            <h4><i class="fas fa-microchip"></i> Sensor 2</h4>
+                            <h2 class="text-warning">{{ sensor_2_count }}</h2>
+                            <p class="mb-0">Eventos registrados</p>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="form-section">
                     <h4><i class="fas fa-history"></i> Historial Completo de Registros</h4>
                     
                     <!-- Filtros -->
                     <div class="mb-3">
                         <div class="btn-group" role="group">
-                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="filtrarPorSensor('todos')">
-                                Todos
+                            <button type="button" class="btn btn-sm btn-outline-primary active" onclick="filtrarPorSensor('todos', this)">
+                                <i class="fas fa-list"></i> Todos
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="filtrarPorSensor('1')">
-                                Sensor 1
+                            <button type="button" class="btn btn-sm btn-outline-info" onclick="filtrarPorSensor('1', this)">
+                                <i class="fas fa-microchip"></i> Sensor 1
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="filtrarPorSensor('2')">
-                                Sensor 2
+                            <button type="button" class="btn btn-sm btn-outline-warning" onclick="filtrarPorSensor('2', this)">
+                                <i class="fas fa-microchip"></i> Sensor 2
                             </button>
                         </div>
                     </div>
@@ -287,13 +320,12 @@
                                     <th>Empleado</th>
                                     <th>Tipo de Evento</th>
                                     <th>Sensor</th>
-                                    <th>ID Sensor</th>
                                     <th>Fecha y Hora</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for registro in registros %}
-                                    <tr data-sensor="{{ registro.sensor.id_sensor }}">
+                                    <tr data-sensor="{{ registro.sensor.id_sensor|default:'0' }}">
                                         <td>{{ forloop.counter }}</td>
                                         <td><strong>{{ registro.empleado.nombre }}</strong></td>
                                         <td>
@@ -305,65 +337,35 @@
                                                 <span class="badge bg-danger"><i class="fas fa-sign-out-alt"></i> Salida</span>
                                             {% endif %}
                                         </td>
-                                        <td>{{ registro.sensor.nombre|default:"N/A" }}</td>
                                         <td>
-                                            <span class="badge {% if registro.sensor.id_sensor == '1' %}bg-info{% else %}bg-warning{% endif %}">
-                                                Sensor {{ registro.sensor.id_sensor|default:"N/A" }}
-                                            </span>
+                                            {% if registro.sensor.id_sensor == '1' %}
+                                                <span class="badge bg-info">
+                                                    <i class="fas fa-microchip"></i> Sensor 1
+                                                </span>
+                                            {% elif registro.sensor.id_sensor == '2' %}
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-microchip"></i> Sensor 2
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">N/A</span>
+                                            {% endif %}
                                         </td>
                                         <td>{{ registro.timestamp|date:"d/m/Y H:i:s" }}</td>
                                     </tr>
                                 {% empty %}
                                     <tr>
-                                        <td colspan="6" class="text-center text-muted">No hay registros aún</td>
+                                        <td colspan="5" class="text-center text-muted">No hay registros aún</td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
                     </div>
                 </div>
-
-                <!-- Resumen por Sensor -->
-                <div class="form-section">
-                    <h4><i class="fas fa-microchip"></i> Resumen por Sensor</h4>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="card border-info">
-                                <div class="card-body text-center">
-                                    <h5 class="card-title"><i class="fas fa-door-open"></i> Sensor 1</h5>
-                                    <h2 class="text-info">{{ registros|length|default:0 }}</h2>
-                                    <p class="text-muted">Total de eventos</p>
-                                    <small>
-                                        {% with sensor_1=registros|length %}
-                                            Entradas: <span class="badge bg-success">
-                                                {{ registros|selectattr:"tipo_evento","entrada"|selectattr:"sensor.id_sensor","1"|list|length|default:0 }}
-                                            </span>
-                                        {% endwith %}
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="card border-warning">
-                                <div class="card-body text-center">
-                                    <h5 class="card-title"><i class="fas fa-door-closed"></i> Sensor 2</h5>
-                                    <h2 class="text-warning">{{ registros|length|default:0 }}</h2>
-                                    <p class="text-muted">Total de eventos</p>
-                                    <small>
-                                        Salidas: <span class="badge bg-danger">
-                                            {{ registros|length|default:0 }}
-                                        </span>
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         function togglePassword(inputId, iconElement) {
             const input = document.getElementById(inputId);
@@ -380,14 +382,15 @@
             }
         }
 
-        function filtrarPorSensor(sensorId) {
+        function filtrarPorSensor(sensorId, botonElement) {
             const filas = document.querySelectorAll('#tablaRegistros tbody tr');
             
             filas.forEach(fila => {
+                const sensorFila = fila.getAttribute('data-sensor');
+                
                 if (sensorId === 'todos') {
                     fila.style.display = '';
                 } else {
-                    const sensorFila = fila.getAttribute('data-sensor');
                     if (sensorFila === sensorId) {
                         fila.style.display = '';
                     } else {
@@ -400,10 +403,8 @@
             document.querySelectorAll('.btn-group button').forEach(btn => {
                 btn.classList.remove('active');
             });
-            event.target.classList.add('active');
+            botonElement.classList.add('active');
         }
     </script>
-</body>
-</html>
 </body>
 </html>
